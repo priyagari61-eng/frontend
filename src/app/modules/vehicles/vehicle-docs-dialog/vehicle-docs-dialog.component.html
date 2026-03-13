@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>
+    <mat-icon style="vertical-align: middle; margin-right: 8px; color: #f59e0b;">warning</mat-icon>
+    Mandatory Documents
+</h2>
+
+<mat-dialog-content>
+    <p class="subtitle">The following documents are required for vehicle registration. You can skip now and upload them
+        later.</p>
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th>Document</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let doc of docs">
+                <td>{{ doc.label }}</td>
+                <td>
+                    <span class="status-badge" [ngClass]="doc.uploaded ? 'uploaded' : 'missing'">
+                        <mat-icon>{{ doc.uploaded ? 'check_circle' : 'cancel' }}</mat-icon>
+                        {{ doc.uploaded ? 'Ready' : 'Missing' }}
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="missing-note" *ngIf="hasMissingDocs()">
+        <mat-icon>info</mat-icon>
+        Some documents are missing. You can bypass this now and upload them later from the vehicle edit page.
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onSkip()" class="skip-btn">
+        <mat-icon>skip_next</mat-icon> Skip for now
+    </button>
+    <button mat-raised-button color="primary" (click)="onUpload()">
+        <mat-icon>upload_file</mat-icon> Upload Documents
+    </button>
+</mat-dialog-actions>

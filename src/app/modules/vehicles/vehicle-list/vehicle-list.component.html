@@ -1,0 +1,115 @@
+<div class="vehicle-container">
+    <div class="header">
+        <h1>Vehicles</h1>
+        <button mat-raised-button color="primary" routerLink="/vehicles/register" *ngIf="isAdminOrManager">
+            <mat-icon>add</mat-icon> Register Vehicle
+        </button>
+    </div>
+
+    <!-- ── Document Renewal Alert Banner ───────────────────────────────── -->
+    <div class="renewal-banner" *ngIf="alertVehicles.length > 0">
+        <div class="banner-title">
+            <mat-icon>warning</mat-icon>
+            <strong>Document Renewal Required</strong>
+            <span class="banner-count">({{ alertVehicles.length }} vehicle{{ alertVehicles.length > 1 ? 's' : ''
+                }})</span>
+        </div>
+        <div class="banner-items">
+            <div class="banner-item" *ngFor="let alert of alertVehicles">
+                <span class="vehicle-id">{{ alert.vehicle.vehicleNumber }}</span>
+                <span class="issue" *ngFor="let issue of alert.issues">
+                    <mat-icon class="issue-icon">error_outline</mat-icon> {{ issue }}
+                </span>
+                <a mat-button color="warn" [routerLink]="['/vehicles/edit', alert.vehicle.id]" class="update-link">
+                    <mat-icon>upload_file</mat-icon> Update Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <table mat-table [dataSource]="vehicles" class="mat-elevation-z8">
+        <ng-container matColumnDef="number">
+            <th mat-header-cell *matHeaderCellDef> Vehicle Number </th>
+            <td mat-cell *matCellDef="let vehicle"> {{vehicle.vehicleNumber}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef> Type </th>
+            <td mat-cell *matCellDef="let vehicle"> {{vehicle.vehicleType}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef> Model/Year </th>
+            <td mat-cell *matCellDef="let vehicle"> {{vehicle.model}} ({{vehicle.makeYear}}) </td>
+        </ng-container>
+
+        <ng-container matColumnDef="mine">
+            <th mat-header-cell *matHeaderCellDef> Mine </th>
+            <td mat-cell *matCellDef="let vehicle"> {{vehicle.mine?.mineName}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef> Status </th>
+            <td mat-cell *matCellDef="let vehicle">
+                <span [class.active]="vehicle.isActive" [class.inactive]="!vehicle.isActive">
+                    {{vehicle.isActive ? 'Active' : 'Inactive'}}
+                </span>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="docs">
+            <th mat-header-cell *matHeaderCellDef> Documents </th>
+            <td mat-cell *matCellDef="let vehicle">
+                <!-- RC -->
+                <button mat-icon-button [disabled]="!vehicle.rcDocumentPath"
+                    (click)="viewDocument(vehicle.rcDocumentPath)" matTooltip="RC Document">
+                    <mat-icon>description</mat-icon>
+                </button>
+                <!-- Insurance -->
+                <button mat-icon-button [disabled]="!vehicle.insurancePolicyPath"
+                    (click)="viewDocument(vehicle.insurancePolicyPath)" matTooltip="Insurance Policy">
+                    <mat-icon>verified_user</mat-icon>
+                </button>
+                <!-- Permit -->
+                <button mat-icon-button [disabled]="!vehicle.permitDocumentPath"
+                    (click)="viewDocument(vehicle.permitDocumentPath)" matTooltip="Permit Document">
+                    <mat-icon>assignment</mat-icon>
+                </button>
+                <!-- Pollution — color-coded by renewal status -->
+                <button mat-icon-button [class.doc-ok]="getDocStatus(vehicle.pollutionUploadedAt) === 'ok'"
+                    [class.doc-expiring]="getDocStatus(vehicle.pollutionUploadedAt) === 'expiring'"
+                    [class.doc-expired]="getDocStatus(vehicle.pollutionUploadedAt) === 'expired'"
+                    [class.doc-missing]="getDocStatus(vehicle.pollutionUploadedAt) === 'missing'"
+                    [matTooltip]="getDocTooltip('Pollution Certificate', vehicle.pollutionUploadedAt)"
+                    (click)="viewDocument(vehicle.pollutionCertificatePath)">
+                    <mat-icon>air</mat-icon>
+                </button>
+                <!-- Tax Token — color-coded by renewal status -->
+                <button mat-icon-button [class.doc-ok]="getDocStatus(vehicle.taxUploadedAt) === 'ok'"
+                    [class.doc-expiring]="getDocStatus(vehicle.taxUploadedAt) === 'expiring'"
+                    [class.doc-expired]="getDocStatus(vehicle.taxUploadedAt) === 'expired'"
+                    [class.doc-missing]="getDocStatus(vehicle.taxUploadedAt) === 'missing'"
+                    [matTooltip]="getDocTooltip('Tax Token', vehicle.taxUploadedAt)"
+                    (click)="viewDocument(vehicle.taxTokenPath)">
+                    <mat-icon>receipt_long</mat-icon>
+                </button>
+            </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <td mat-cell *matCellDef="let vehicle">
+                <button mat-icon-button color="primary" [routerLink]="['/vehicles/edit', vehicle.id]" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteVehicle(vehicle.id)" matTooltip="Delete">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+</div>

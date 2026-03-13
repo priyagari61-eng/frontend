@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>
+    <mat-icon style="vertical-align: middle; margin-right: 8px; color: #ef4444;">admin_panel_settings</mat-icon>
+    Admin Approval Required
+</h2>
+
+<mat-dialog-content>
+    <p class="message">
+        You are about to reassign this vehicle to a different mine:
+    </p>
+    <div class="mine-transfer">
+        <div class="mine-chip old-mine">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ data.oldMineName }}</span>
+        </div>
+        <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+        <div class="mine-chip new-mine">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ data.newMineName }}</span>
+        </div>
+    </div>
+    <p class="approval-note">
+        <mat-icon>info</mat-icon>
+        This action requires admin approval. Proceeding will log a change request.
+    </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">
+        <mat-icon>close</mat-icon> Cancel
+    </button>
+    <button mat-raised-button color="warn" (click)="onRequestApproval()">
+        <mat-icon>approval</mat-icon> Request Approval & Save
+    </button>
+</mat-dialog-actions>

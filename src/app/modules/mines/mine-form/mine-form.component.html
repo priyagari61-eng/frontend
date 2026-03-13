@@ -1,0 +1,70 @@
+<div class="form-container">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>{{ isEditMode ? 'Edit Mine' : 'Add New Mine' }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <form [formGroup]="mineForm" (ngSubmit)="onSubmit()">
+                <p>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Mine Name</mat-label>
+                        <input matInput formControlName="mineName" placeholder="e.g. Basundhara West">
+                    </mat-form-field>
+                </p>
+                <p>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Mine Code</mat-label>
+                        <input matInput formControlName="mineCode" placeholder="Detailed Code">
+                    </mat-form-field>
+                </p>
+                <p>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Mine Type</mat-label>
+                        <mat-select formControlName="mineType" (selectionChange)="onMineTypeChange($event.value)">
+                            <mat-option *ngFor="let type of mineTypes" [value]="type">
+                                {{type}}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </p>
+                <!-- Custom mine type shown only when "Other" is selected -->
+                <p *ngIf="showOtherType">
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Specify Mine Type</mat-label>
+                        <input matInput formControlName="otherMineType" placeholder="Enter custom mine type">
+                    </mat-form-field>
+                </p>
+                <p>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Location</mat-label>
+                        <input matInput formControlName="location" placeholder="Address or Coordinates">
+                    </mat-form-field>
+                </p>
+                <div class="row">
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Contact Person</mat-label>
+                        <input matInput formControlName="contactPerson" (keypress)="onNameKeyPress($event)">
+                        <mat-error *ngIf="mineForm.get('contactPerson')?.hasError('pattern')">
+                            Only alphabets and spaces are allowed.
+                        </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Phone</mat-label>
+                        <input matInput formControlName="contactPhone" type="tel" maxlength="10"
+                            (keypress)="onPhoneKeyPress($event)">
+                        <mat-error *ngIf="mineForm.get('contactPhone')?.hasError('pattern')">
+                            Phone must be exactly 10 digits.
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="actions">
+                    <button mat-button type="button" routerLink="/mines">Cancel</button>
+                    <button mat-raised-button color="primary" type="submit" [disabled]="mineForm.invalid">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>

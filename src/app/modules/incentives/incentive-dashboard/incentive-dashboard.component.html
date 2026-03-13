@@ -1,0 +1,276 @@
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">🏆 Driver Incentives</h1>
+            <p class="page-subtitle">Track and manage driver incentives by date range</p>
+        </div>
+        <button mat-raised-button color="accent" (click)="toggleAddForm()" class="add-btn">
+            <mat-icon>{{showAddForm ? 'close' : 'add'}}</mat-icon>
+            {{showAddForm ? 'Cancel' : 'Add Incentive'}}
+        </button>
+    </div>
+
+    <!-- ── Add Incentive Panel ── -->
+    <div class="add-panel" *ngIf="showAddForm">
+        <h3 class="panel-title">
+            <mat-icon>add_circle</mat-icon> Add Incentive Record
+        </h3>
+        <p class="panel-hint">Select a vehicle and date to see its trips and identify the assigned driver.</p>
+
+        <form [formGroup]="addForm" (ngSubmit)="submitAdd()" class="add-form">
+
+            <!-- Step 1: Vehicle -->
+            <mat-form-field appearance="outline" class="add-field">
+                <mat-label>Vehicle *</mat-label>
+                <mat-select formControlName="vehicleId" (selectionChange)="onAddFormFieldChange()">
+                    <mat-option *ngFor="let v of vehicles" [value]="v.id">
+                        {{ v.vehicleNumber }} — {{ v.vehicleType }}
+                    </mat-option>
+                </mat-select>
+                <mat-error *ngIf="addForm.get('vehicleId')?.hasError('required')">Select a vehicle</mat-error>
+            </mat-form-field>
+
+            <!-- Step 2: Date -->
+            <mat-form-field appearance="outline" class="add-field">
+                <mat-label>Date *</mat-label>
+                <input matInput type="date" formControlName="date" (change)="onAddFormFieldChange()">
+                <mat-error *ngIf="addForm.get('date')?.hasError('required')">Date is required</mat-error>
+            </mat-form-field>
+
+            <!-- Step 3: Amount (enabled only if driver is detected) -->
+            <mat-form-field appearance="outline" class="add-field">
+                <mat-label>Incentive Amount (₹) *</mat-label>
+                <input matInput type="number" formControlName="amount" placeholder="e.g. 500"
+                    [disabled]="!detectedDriver">
+                <mat-error *ngIf="addForm.get('amount')?.hasError('required')">Amount is required</mat-error>
+                <mat-error *ngIf="addForm.get('amount')?.hasError('min')">Must be at least ₹1</mat-error>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" type="submit"
+                [disabled]="addForm.invalid || saving || !detectedDriver" class="save-btn">
+                <mat-icon>{{saving ? 'hourglass_empty' : 'save'}}</mat-icon>
+                {{saving ? 'Saving…' : 'Save Incentive'}}
+            </button>
+        </form>
+
+        <!-- ── Trips + Driver Preview ── -->
+        <div class="trips-preview" *ngIf="loadingTrips || tripsLoaded">
+
+            <!-- Loading -->
+            <div class="trips-loading" *ngIf="loadingTrips">
+                <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+                <p>Fetching trips for this vehicle…</p>
+            </div>
+
+            <div *ngIf="!loadingTrips && tripsLoaded">
+
+                <!-- Detected driver banner -->
+                <div class="driver-banner" *ngIf="detectedDriver">
+                    <mat-icon class="banner-icon">person_pin</mat-icon>
+                    <div>
+                        <div class="banner-label">Driver assigned to this vehicle's trips</div>
+                        <div class="banner-name">
+                            {{ detectedDriver.fullName || detectedDriver.licenseNumber }}
+                            <span class="banner-license">{{ detectedDriver.licenseNumber }}</span>
+                        </div>
+                    </div>
+                    <mat-icon class="banner-check">check_circle</mat-icon>
+                </div>
+
+                <!-- No driver warning -->
+                <div class="no-driver-banner" *ngIf="!detectedDriver && tripsForDay.length > 0">
+                    <mat-icon>warning</mat-icon>
+                    Trips found but no driver is assigned to them. Assign a driver to the trips first.
+                </div>
+
+                <!-- Trip count chip -->
+                <div class="trip-count-row">
+                    <span class="trip-count-chip" [class.zero]="tripsForDay.length === 0">
+                        <mat-icon>local_shipping</mat-icon>
+                        {{ tripsForDay.length }} trip{{ tripsForDay.length !== 1 ? 's' : '' }} on this date
+                    </span>
+                </div>
+
+                <!-- Trips table -->
+                <table mat-table [dataSource]="tripsForDay" class="trips-table mat-elevation-z1"
+                    *ngIf="tripsForDay.length > 0">
+
+                    <ng-container matColumnDef="no">
+                        <th mat-header-cell *matHeaderCellDef>#</th>
+                        <td mat-cell *matCellDef="let t; let i = index">{{i + 1}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="ticketNumber">
+                        <th mat-header-cell *matHeaderCellDef>Ticket No.</th>
+                        <td mat-cell *matCellDef="let t">{{t.ticketNumber || '—'}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="supplier">
+                        <th mat-header-cell *matHeaderCellDef>Supplier</th>
+                        <td mat-cell *matCellDef="let t">{{t.supplier || '—'}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="tonnage">
+                        <th mat-header-cell *matHeaderCellDef>Net Weight (KG)</th>
+                        <td mat-cell *matCellDef="let t">
+                            {{t.tonnage != null ? (t.tonnage | number:'1.0-0') : '—'}}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="tripStatus">
+                        <th mat-header-cell *matHeaderCellDef>Status</th>
+                        <td mat-cell *matCellDef="let t">
+                            <span class="status-chip" [class]="'status-' + (t.tripStatus || 'unknown').toLowerCase()">
+                                {{t.tripStatus || '—'}}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="tripColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: tripColumns;"></tr>
+                </table>
+
+                <div class="no-trips-msg" *ngIf="tripsForDay.length === 0">
+                    <mat-icon>info</mat-icon>
+                    No trips recorded for this vehicle on the selected date.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Search / Filter Bar ── -->
+    <div class="filter-bar">
+        <form [formGroup]="filterForm" (ngSubmit)="search()" class="filter-form">
+
+            <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Driver (optional)</mat-label>
+                <mat-select formControlName="driverId">
+                    <mat-option value="">— All Drivers —</mat-option>
+                    <mat-option *ngFor="let d of drivers" [value]="d.id">
+                        {{ d.fullName || d.licenseNumber }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>From Date</mat-label>
+                <input matInput type="date" formControlName="startDate">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>To Date</mat-label>
+                <input matInput type="date" formControlName="endDate">
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" type="submit" class="search-btn">
+                <mat-icon>search</mat-icon> Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading bar -->
+    <div *ngIf="loading" class="loading-bar">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-row" *ngIf="!loading && incentives.length > 0">
+        <div class="summary-card total">
+            <div class="s-label">Total Incentive</div>
+            <div class="s-value">₹ {{totalIncentive | number:'1.2-2'}}</div>
+        </div>
+        <div class="summary-card paid">
+            <div class="s-label">Paid</div>
+            <div class="s-value">₹ {{totalPaid | number:'1.2-2'}}</div>
+        </div>
+        <div class="summary-card pending">
+            <div class="s-label">Pending</div>
+            <div class="s-value">₹ {{totalPending | number:'1.2-2'}}</div>
+        </div>
+        <div class="summary-card records">
+            <div class="s-label">Records</div>
+            <div class="s-value">{{incentives.length}}</div>
+        </div>
+    </div>
+
+    <!-- Incentives Table -->
+    <div class="table-wrapper" *ngIf="!loading && incentives.length > 0">
+        <table mat-table [dataSource]="incentives" class="incentive-table mat-elevation-z2">
+
+            <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef> Date </th>
+                <td mat-cell *matCellDef="let item">
+                    <span class="date-badge">{{item.date | date:'dd MMM yyyy'}}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="driver">
+                <th mat-header-cell *matHeaderCellDef> Driver </th>
+                <td mat-cell *matCellDef="let item">
+                    <div class="driver-cell">
+                        <span class="driver-avatar">{{(item.driver?.fullName || '?')[0].toUpperCase()}}</span>
+                        <div>
+                            <div class="driver-name">{{item.driver?.fullName || '—'}}</div>
+                            <div class="driver-license">{{item.driver?.licenseNumber}}</div>
+                        </div>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="mine">
+                <th mat-header-cell *matHeaderCellDef> Mine </th>
+                <td mat-cell *matCellDef="let item"> {{item.driver?.mine?.mineName || '—'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="trips">
+                <th mat-header-cell *matHeaderCellDef> Trips Done </th>
+                <td mat-cell *matCellDef="let item">
+                    <span class="trips-badge">{{item.totalTrips}}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="target">
+                <th mat-header-cell *matHeaderCellDef> Target </th>
+                <td mat-cell *matCellDef="let item"> {{item.targetTrips}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="extra">
+                <th mat-header-cell *matHeaderCellDef> Extra Trips </th>
+                <td mat-cell *matCellDef="let item">
+                    <span class="extra-badge">+{{item.extraTrips}}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef> Amount </th>
+                <td mat-cell *matCellDef="let item">
+                    <span class="amount-value">₹ {{item.incentiveAmount | number:'1.2-2'}}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef> Payment </th>
+                <td mat-cell *matCellDef="let item">
+                    <button mat-stroked-button [class.paid-btn]="item.paid" [class.pending-btn]="!item.paid"
+                        (click)="togglePaid(item)">
+                        <mat-icon>{{item.paid ? 'check_circle' : 'schedule'}}</mat-icon>
+                        {{item.paid ? 'Paid' : 'Pending'}}
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.row-paid]="row.paid"></tr>
+        </table>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && searched && incentives.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">emoji_events</mat-icon>
+        <p>No incentive records found for the selected period.</p>
+        <span>Use the <strong>Add Incentive</strong> button above to add one manually.</span>
+    </div>
+
+</div>

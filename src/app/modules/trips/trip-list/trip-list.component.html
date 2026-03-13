@@ -1,0 +1,78 @@
+<div class="trip-container">
+    <div class="header">
+        <h1>Daily Trips</h1>
+        <button mat-raised-button color="primary" routerLink="/trips/new">
+            <mat-icon>add</mat-icon> Record Trip
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table mat-table [dataSource]="trips" class="mat-elevation-z8">
+
+            <ng-container matColumnDef="ticketNumber">
+                <th mat-header-cell *matHeaderCellDef> Ticket No. </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.ticketNumber || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="tripDate">
+                <th mat-header-cell *matHeaderCellDef> Date </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.tripDate}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="vehicle">
+                <th mat-header-cell *matHeaderCellDef> Vehicle No. </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.vehicle?.vehicleNumber || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="supplier">
+                <th mat-header-cell *matHeaderCellDef> Supplier </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.supplier || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="material">
+                <th mat-header-cell *matHeaderCellDef> Material </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.material || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="transporter">
+                <th mat-header-cell *matHeaderCellDef> Transporter </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.transporter || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="destination">
+                <th mat-header-cell *matHeaderCellDef> Destination </th>
+                <td mat-cell *matCellDef="let trip"> {{trip.endLocation || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="tareWeight">
+                <th mat-header-cell *matHeaderCellDef> Tare (KG) </th>
+                <td mat-cell *matCellDef="let trip" class="weight-cell"> {{trip.tareWeight || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="grossWeight">
+                <th mat-header-cell *matHeaderCellDef> Gross (KG) </th>
+                <td mat-cell *matCellDef="let trip" class="weight-cell"> {{trip.grossWeight || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="netWeight">
+                <th mat-header-cell *matHeaderCellDef> Net (KG) </th>
+                <td mat-cell *matCellDef="let trip" class="weight-cell net-weight"> {{trip.tonnage || '-'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef> Actions </th>
+                <td mat-cell *matCellDef="let trip">
+                    <button mat-icon-button color="primary" (click)="editTrip(trip)" matTooltip="Edit">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="deleteTrip(trip)" matTooltip="Delete">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+    </div>
+</div>

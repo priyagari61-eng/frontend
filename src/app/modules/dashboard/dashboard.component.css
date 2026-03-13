@@ -1,0 +1,91 @@
+.dashboard-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  text-align: center;
+}
+
+.stat-card h2 {
+  font-size: 1.8em;
+  margin: 10px 0 5px;
+  color: #1E40AF;
+  font-weight: 700;
+}
+
+.stat-card p {
+  color: #6B7280;
+  font-size: 0.9em;
+  margin: 0;
+}
+
+.today-card {
+  border-left: 4px solid #059669;
+}
+
+.today-card h2 {
+  color: #059669;
+  font-size: 2em;
+}
+
+/* Daily Tonnage Section */
+.daily-section {
+  margin-top: 10px;
+}
+
+.daily-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.daily-header h2 {
+  margin: 0;
+  color: #1F2937;
+  font-size: 1.3em;
+}
+
+.day-selector {
+  width: 160px;
+}
+
+.daily-table {
+  width: 100%;
+}
+
+.daily-table th.mat-header-cell {
+  font-weight: 600;
+  font-size: 0.9em;
+  color: #374151;
+  padding: 12px 16px !important;
+}
+
+.daily-table td.mat-cell {
+  padding: 10px 16px !important;
+  font-size: 0.95em;
+}
+
+.weight-value {
+  font-weight: 600;
+  color: #1E40AF;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1em;
+}
+
+.today-row {
+  background-color: #f0fdf4 !important;
+}
+
+.today-row td {
+  font-weight: 600;
+}

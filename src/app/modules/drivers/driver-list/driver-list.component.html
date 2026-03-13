@@ -1,0 +1,69 @@
+<div class="driver-container">
+    <div class="header">
+        <h1>Drivers</h1>
+        <button mat-raised-button color="primary" routerLink="/drivers/register" *ngIf="isAdminOrManager">
+            <mat-icon>add</mat-icon> Onboard Driver
+        </button>
+    </div>
+
+    <table mat-table [dataSource]="drivers" class="mat-elevation-z8">
+        <ng-container matColumnDef="photo">
+            <th mat-header-cell *matHeaderCellDef> Photo </th>
+            <td mat-cell *matCellDef="let driver">
+                <img [src]="driver.photoUrl || 'assets/default-avatar.png'" class="avatar" alt="Driver">
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef> Name </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.fullName}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="license">
+            <th mat-header-cell *matHeaderCellDef> License </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.licenseNumber}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="expiry">
+            <th mat-header-cell *matHeaderCellDef> Expiry </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.licenseExpiry | date}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="experience">
+            <th mat-header-cell *matHeaderCellDef> Experience </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.experienceYears}} Yrs </td>
+        </ng-container>
+
+        <ng-container matColumnDef="bank">
+            <th mat-header-cell *matHeaderCellDef> Bank </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.bankName}} <br> <small>{{driver.accountNumber}}</small>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="mine">
+            <th mat-header-cell *matHeaderCellDef> Mine </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.mine?.mineName}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="vehicle">
+            <th mat-header-cell *matHeaderCellDef> Vehicle </th>
+            <td mat-cell *matCellDef="let driver"> {{driver.vehicle?.vehicleNumber || 'Unassigned'}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <td mat-cell *matCellDef="let driver">
+                <button mat-icon-button color="primary" [routerLink]="['/drivers/edit', driver.id]"
+                    *ngIf="isAdminOrManager">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteDriver(driver.id)" *ngIf="isAdminOrManager">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+</div>

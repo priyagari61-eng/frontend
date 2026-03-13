@@ -1,0 +1,122 @@
+<div class="form-container">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>Onboard New Driver</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <form [formGroup]="driverForm" (ngSubmit)="onSubmit()">
+
+                <h3>Linking Details</h3>
+                <div class="row">
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Full Name</mat-label>
+                        <input matInput formControlName="fullName" placeholder="Driver's full name"
+                            (keypress)="onFullNameKeyPress($event)">
+                        <mat-error *ngIf="driverForm.get('fullName')?.hasError('required')">Full Name is
+                            required</mat-error>
+                        <mat-error *ngIf="driverForm.get('fullName')?.hasError('pattern')">Only letters and spaces
+                            allowed</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Username</mat-label>
+                        <input matInput formControlName="username" placeholder="Registered Username">
+                        <mat-error *ngIf="driverForm.get('username')?.hasError('required')">Username is
+                            required</mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="row">
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Assign to Mine</mat-label>
+                        <mat-select formControlName="mineId">
+                            <mat-option *ngFor="let mine of mines" [value]="mine.id">
+                                {{mine.mineName}}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="driverForm.get('mineId')?.hasError('required')">Mine selection is
+                            required</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Assign Vehicle</mat-label>
+                        <mat-select formControlName="vehicleId">
+                            <mat-option [value]="null">-- None --</mat-option>
+                            <mat-option *ngFor="let vehicle of vehicles" [value]="vehicle.id">
+                                {{vehicle.vehicleNumber}} ({{vehicle.model}})
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <h3>License Details</h3>
+                <div class="row">
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>License Number</mat-label>
+                        <input matInput formControlName="licenseNumber">
+                        <mat-error *ngIf="driverForm.get('licenseNumber')?.hasError('required')">License Number is
+                            required</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Expiry Date</mat-label>
+                        <input matInput type="date" formControlName="licenseExpiry">
+                        <mat-error *ngIf="driverForm.get('licenseExpiry')?.hasError('required')">Expiry date is
+                            required</mat-error>
+                    </mat-form-field>
+                </div>
+
+                <p>
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Experience (Years)</mat-label>
+                        <input matInput type="number" formControlName="experienceYears">
+                        <mat-error *ngIf="driverForm.get('experienceYears')?.hasError('min')">Must be 0 or
+                            more</mat-error>
+                    </mat-form-field>
+                </p>
+
+                <h3>Identity &amp; Bank Details</h3>
+                <p>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Aadhar Number</mat-label>
+                        <input matInput formControlName="aadharNumber" placeholder="12-digit UID">
+                        <mat-error *ngIf="driverForm.get('aadharNumber')?.hasError('required')">Aadhar Number is
+                            required</mat-error>
+                        <mat-error *ngIf="driverForm.get('aadharNumber')?.hasError('pattern')">Must be exactly 12
+                            digits</mat-error>
+                    </mat-form-field>
+                </p>
+
+                <div class="row">
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Bank Name</mat-label>
+                        <input matInput formControlName="bankName">
+                        <mat-error *ngIf="driverForm.get('bankName')?.hasError('required')">Bank Name is
+                            required</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>Account Number</mat-label>
+                        <input matInput formControlName="accountNumber">
+                        <mat-error *ngIf="driverForm.get('accountNumber')?.hasError('required')">Account Number is
+                            required</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                        <mat-label>IFSC Code</mat-label>
+                        <input matInput formControlName="ifscCode">
+                        <mat-error *ngIf="driverForm.get('ifscCode')?.hasError('required')">IFSC Code is
+                            required</mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="actions">
+                    <button mat-button type="button" routerLink="/drivers">Cancel</button>
+                    <button mat-raised-button color="primary" type="submit" [disabled]="driverForm.invalid">
+                        Onboard Driver
+                    </button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>

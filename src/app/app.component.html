@@ -1,0 +1,45 @@
+<mat-toolbar color="primary">
+    <button mat-icon-button (click)="snav.toggle()">
+        <mat-icon>menu</mat-icon>
+    </button>
+    <span>Fleet Management System</span>
+    <span class="spacer"></span>
+    <button mat-button *ngIf="isLoggedIn$ | async" (click)="logout()">Logout</button>
+    <button mat-button *ngIf="!(isLoggedIn$ | async)" routerLink="/login">Login</button>
+</mat-toolbar>
+
+<mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #snav mode="side" [opened]="(isLoggedIn$ | async)" style="width: 250px;">
+        <mat-nav-list>
+            <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>dashboard</mat-icon>
+                <span matListItemTitle>Dashboard</span>
+            </a>
+            <a mat-list-item routerLink="/mines" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>business</mat-icon>
+                <span matListItemTitle>Mines</span>
+            </a>
+            <a mat-list-item routerLink="/vehicles" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>local_shipping</mat-icon>
+                <span matListItemTitle>Vehicles</span>
+            </a>
+            <a mat-list-item routerLink="/drivers" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>people</mat-icon>
+                <span matListItemTitle>Drivers</span>
+            </a>
+            <a mat-list-item routerLink="/trips" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>assignment</mat-icon>
+                <span matListItemTitle>Trips</span>
+            </a>
+            <a mat-list-item routerLink="/incentives" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>paid</mat-icon>
+                <span matListItemTitle>Incentives</span>
+            </a>
+        </mat-nav-list>
+    </mat-sidenav>
+    <mat-sidenav-content>
+        <div class="container">
+            <router-outlet></router-outlet>
+        </div>
+    </mat-sidenav-content>
+</mat-sidenav-container>
